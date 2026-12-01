@@ -1,0 +1,452 @@
+{
+  "datos": "D:\\Descargas\\INF3862-big-data\\datos_proyecto_INF3862\\datos_proyecto_INF3862",
+  "ventana_recepcion": [
+    "2008-01-01",
+    "2008-01-14"
+  ],
+  "crudo": {
+    "pulso_s": {
+      "device_id": "W00245",
+      "ts_medicion": "2008-01-01T22:57:00Z",
+      "ts_recepcion": "2008-01-02T00:01:15Z",
+      "frecuencia_cardiaca": 89,
+      "pasos": 5,
+      "calorias": 1.33
+    },
+    "fitband_2": {
+      "dev": "W00031",
+      "timestamp": 1199090400000,
+      "received_at": "2008-01-02T00:00:10Z",
+      "fc": 60,
+      "steps": 0,
+      "kcal": 6.46
+    },
+    "archivo_ejemplo": "00.jsonl.gz"
+  },
+  "bronze": {
+    "filas": 3592875,
+    "por_dia_recepcion": {
+      "2008-01-01": 245883,
+      "2008-01-02": 238249,
+      "2008-01-03": 250082,
+      "2008-01-04": 248132,
+      "2008-01-05": 253780,
+      "2008-01-06": 253172,
+      "2008-01-07": 266074,
+      "2008-01-08": 247696,
+      "2008-01-09": 254740,
+      "2008-01-10": 258188,
+      "2008-01-11": 259143,
+      "2008-01-12": 272876,
+      "2008-01-13": 268455,
+      "2008-01-14": 276405
+    }
+  },
+  "calidad": {
+    "mediciones_bronze": 3592875,
+    "mediciones_silver": 3511029,
+    "reproceso_mismo_cardinal": true,
+    "cardinal_reproceso": 3511029,
+    "por_esquema": {
+      "FitBand 2": 480191,
+      "Pulso S": 3112684
+    },
+    "filas_otro_dia_evento": 523187,
+    "esquema_distinto_del_modelo": 0,
+    "usuarios_con_dos_relojes_activos": 0,
+    "atraso_segundos": {
+      "min": 1.0,
+      "p50": 4828.0,
+      "p95": 58701.0,
+      "max": 387638.0
+    },
+    "comidas_raw": 22106,
+    "comidas_silver": 22058,
+    "sesiones_raw": 4840,
+    "sesiones_silver": 4840,
+    "sesion_intervalo_invalido": 0,
+    "sesion_sin_dispositivo": 0,
+    "distancia_nula_no_fuerza": 0,
+    "mediciones_fuera_de_ventana": 37636,
+    "reglas": [
+      {
+        "id": "R1",
+        "regla": "Unificar esquema: FitBand 2 usa dev, timestamp, fc, steps y kcal.",
+        "afecta": 480191,
+        "detalle": {
+          "FitBand 2": 480191,
+          "Pulso S": 3112684
+        },
+        "accion": "Se conserva la fila y se renombran columnas. Schema-on-read en bronze; schema-on-write en silver."
+      },
+      {
+        "id": "R2",
+        "regla": "Timestamp de medición o device_id nulos (no se puede ubicar el evento).",
+        "afecta": 0,
+        "accion": "Se descarta."
+      },
+      {
+        "id": "R3",
+        "regla": "Duplicado de reintento: misma clave (device_id, ts_medicion).",
+        "afecta": 81846,
+        "accion": "Se conserva la recepción más reciente y se descartan las copias."
+      },
+      {
+        "id": "R4",
+        "regla": "Frecuencia cardíaca nula.",
+        "afecta": 83199,
+        "accion": "Se conserva la fila (pasos y kcal siguen siendo útiles). FC queda NULL."
+      },
+      {
+        "id": "R5",
+        "regla": "Frecuencia cardíaca fuera de 30–220 lpm.",
+        "afecta": 4,
+        "accion": "Se anula la FC y se conserva pasos y kcal."
+      },
+      {
+        "id": "R6",
+        "regla": "Pasos o calorías negativos.",
+        "afecta": 0,
+        "accion": "Se descarta."
+      },
+      {
+        "id": "R7",
+        "regla": "device_id que no existe en dispositivos.",
+        "afecta": 0,
+        "accion": "Se descarta: no hay usuario al cual atribuir el gasto."
+      },
+      {
+        "id": "R8",
+        "regla": "Llegada tardía: recepción más de 6 h después de la medición.",
+        "afecta": 460110,
+        "accion": "Se conserva y se particiona por ts_medicion, no por la carpeta de recepción."
+      },
+      {
+        "id": "R9",
+        "regla": "Comida con porciones nulas o ≤ 0.",
+        "afecta": 0,
+        "accion": "Se descarta."
+      },
+      {
+        "id": "R10",
+        "regla": "Comida cuyo RecipeId no está en el catálogo.",
+        "afecta": 48,
+        "accion": "Se descarta: no hay nutrición para el balance."
+      },
+      {
+        "id": "R11",
+        "regla": "Receta con RecipeServings nulo o ≤ 0.",
+        "afecta": 8437,
+        "accion": "Se imputa 1 porción publicada y se marca servings_imputado."
+      },
+      {
+        "id": "R12",
+        "regla": "Receta con calorías nulas o ≤ 0.",
+        "afecta": 117,
+        "accion": "La comida se conserva, pero no suma kcal al balance."
+      }
+    ]
+  },
+  "silver": {
+    "directorio": "salida_e2\\silver\\mediciones",
+    "particiones": [
+      "fecha=2007-12-30",
+      "fecha=2007-12-31",
+      "fecha=2008-01-01",
+      "fecha=2008-01-02",
+      "fecha=2008-01-03",
+      "fecha=2008-01-04",
+      "fecha=2008-01-05",
+      "fecha=2008-01-06",
+      "fecha=2008-01-07",
+      "fecha=2008-01-08",
+      "fecha=2008-01-09",
+      "fecha=2008-01-10",
+      "fecha=2008-01-11",
+      "fecha=2008-01-12",
+      "fecha=2008-01-13",
+      "fecha=2008-01-14"
+    ],
+    "n_particiones": 16,
+    "bytes": 25584691,
+    "filas": 3511029
+  },
+  "gold": {
+    "hecho_usuario_dia": 4139,
+    "hecho_comida": 5187,
+    "dim_usuario": 300,
+    "dim_receta": 522517,
+    "dim_fecha": 14,
+    "dim_actividad": 5,
+    "bytes_hecho_usuario_dia": 229185,
+    "bytes_dim_receta": 15417924,
+    "usuarios_en_hecho": 300,
+    "comidas_con_ventana_3h": 4593
+  },
+  "consultas": {
+    "fecha_q5": "2008-01-07",
+    "usuario_q5": [
+      {
+        "author_id": 714956,
+        "deficit_kcal": 848.33,
+        "tipo_actividad_principal": "fuerza",
+        "kcal_ingeridas": 1491.6,
+        "kcal_gastadas_medicion": 2339.93,
+        "pasos": 20922.0,
+        "n_comidas": 1
+      }
+    ],
+    "q5": [
+      {
+        "recipe_id": 108622,
+        "nombre": "Q&E Pizza on a Raft",
+        "calorias": 624.4,
+        "proteina": 38.4,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 10288,
+        "nombre": "Cream Cheese Tuna Dip",
+        "calorias": 537.0,
+        "proteina": 27.9,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 395542,
+        "nombre": "Pan-Fried Chicken Schnitzel-Style",
+        "calorias": 531.3,
+        "proteina": 41.9,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 184083,
+        "nombre": "Celebrity Chef Celestino Drago's Lobster Spaghetti",
+        "calorias": 914.5,
+        "proteina": 76.1,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 56081,
+        "nombre": "Reduced Fat Shrimp Alfredo",
+        "calorias": 559.7,
+        "proteina": 31.9,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 93436,
+        "nombre": "Delicious Chicken Parmesan",
+        "calorias": 536.5,
+        "proteina": 48.7,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 5.0
+      },
+      {
+        "recipe_id": 128503,
+        "nombre": "My Dad Swears My Sister Makes the Best Pork Chops in the World",
+        "calorias": 745.8,
+        "proteina": 57.6,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 4.5
+      },
+      {
+        "recipe_id": 19293,
+        "nombre": "Casie's Chicken Mole",
+        "calorias": 916.9,
+        "proteina": 117.6,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 4.0
+      },
+      {
+        "recipe_id": 293589,
+        "nombre": "Red and Black Bean Pies (With Polenta)",
+        "calorias": 636.5,
+        "proteina": 30.1,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": 4.0
+      },
+      {
+        "recipe_id": 467723,
+        "nombre": "Easy Slow Cooker Black Bean and Kielbasa Soup",
+        "calorias": 667.8,
+        "proteina": 29.4,
+        "deficit": 848.33,
+        "objetivo_comida": 750.0,
+        "bonus_proteina": 1,
+        "veces": 1,
+        "rating": null
+      }
+    ],
+    "q6_usuario": [
+      {
+        "author_id": 714956,
+        "semana": "2007-12-31",
+        "kcal_ingeridas": 15772.2417,
+        "kcal_gastadas": 12071.72,
+        "pasos": 98304.0,
+        "minutos_actividad": 216.0
+      },
+      {
+        "author_id": 714956,
+        "semana": "2008-01-07",
+        "kcal_ingeridas": 1666.75,
+        "kcal_gastadas": 12173.19,
+        "pasos": 93379.0,
+        "minutos_actividad": 171.0
+      },
+      {
+        "author_id": 714956,
+        "semana": "2008-01-14",
+        "kcal_ingeridas": 350.6,
+        "kcal_gastadas": 1760.24,
+        "pasos": 13315.0,
+        "minutos_actividad": 0.0
+      }
+    ],
+    "q6_semanas": [
+      {
+        "semana": "2007-12-31",
+        "kcal_ingeridas": 2042362.4867,
+        "kcal_gastadas": 2710020.48,
+        "pasos": 13200501.0,
+        "usuarios": 300
+      },
+      {
+        "semana": "2008-01-07",
+        "kcal_ingeridas": 2418625.322,
+        "kcal_gastadas": 3279225.36,
+        "pasos": 16076019.0,
+        "usuarios": 300
+      },
+      {
+        "semana": "2008-01-14",
+        "kcal_ingeridas": 347456.1672,
+        "kcal_gastadas": 369987.84,
+        "pasos": 1731665.0,
+        "usuarios": 297
+      }
+    ],
+    "q7": [
+      {
+        "grupo": "correr",
+        "proteina_media_comida": 45.2403,
+        "n": 321
+      },
+      {
+        "grupo": "otro",
+        "proteina_media_comida": 32.367,
+        "n": 4866
+      }
+    ],
+    "ajuste_q5": "Dos ajustes respecto de E1. (1) Q5 cruzaba el catálogo con todos los balances del día; el producto es por persona, así que se filtra a author_id 714956 el 2008-01-07. (2) La banda 0,4–1,2 × déficit usa el gasto de todo el día, reloj incluido el reposo. Si todavía no hay comidas, el déficit supera 2 000 kcal y el ranking devuelve recetas de ese tamaño, no un plato. El objetivo de la próxima comida queda acotado a 150–750 kcal y la banda es 70–130 % de ese objetivo. El bonus de proteína (≥ 20 g tras correr o fuerza) se mantiene."
+  },
+  "benchmark": {
+    "consulta": "Suma de pasos y kcal y promedio de FC por fecha. Es el scan que construye las medidas de Q6; el hecho gold ya agregado tiene pocos miles de filas y no mostraría la diferencia de formato.",
+    "fecha_filtro": "2008-01-07",
+    "bytes_csv": 112852662,
+    "bytes_parquet": 12144321,
+    "bytes_parquet_particionado": 25584691,
+    "bytes_particion_dia": 1837002,
+    "filas": 3511029,
+    "csv_un_dia": {
+      "tiempos_s": [
+        0.3851,
+        0.3629,
+        0.3854,
+        0.3844,
+        0.3925
+      ],
+      "mediana_s": 0.3851,
+      "min_s": 0.3629
+    },
+    "parquet_un_dia": {
+      "tiempos_s": [
+        0.0205,
+        0.0199,
+        0.0241,
+        0.0207,
+        0.0218
+      ],
+      "mediana_s": 0.0207,
+      "min_s": 0.0199
+    },
+    "parquet_particionado_un_dia": {
+      "tiempos_s": [
+        0.0071,
+        0.008,
+        0.0091,
+        0.0084,
+        0.008
+      ],
+      "mediana_s": 0.008,
+      "min_s": 0.0071
+    },
+    "parquet_particionado_sin_filtro": {
+      "tiempos_s": [
+        0.0249,
+        0.0281,
+        0.0247,
+        0.0237,
+        0.0243
+      ],
+      "mediana_s": 0.0247,
+      "min_s": 0.0237
+    },
+    "explain_particion": "╭─ Hash Group By ──────────────────────────╮\n│ Groups: #0                               │\n│ Aggregates: sum(#1), sum(#2), avg(#3),   │\n│             count_star()                 │\n│ ~1 row                                   │\n╰─────────────────────┬────────────────────╯\n╭─ Projection ────────┴────────────────────╮\n│ Projections: fecha, pasos, calorias, fc  │\n│ ~1 row                                   │\n╰─────────────────────┬────────────────────╯\n╭─ Read Parquet ──────┴────────────────────╮\n│ Function: READ_PARQUET                   │\n│ Projections: fecha, pasos, calorias, fc  │\n│ File Filters: fecha = '2008-01-07'::DATE │\n│ Scanning Files: 1/16                     │\n│ ~1 row                                   │\n╰──────────────────────────────────────────╯\n"
+  },
+  "escala": {
+    "mediciones_por_usuario_dia_extracto": 849.1875409836066,
+    "bytes_por_fila_parquet": 7.28694949543282,
+    "factor_vs_muestra_de_relojes": 906.3566666666667,
+    "un_anio_todos_los_usuarios": {
+      "filas": 84278513397.77377,
+      "parquet_gb": 614.1332706797357,
+      "filas_por_dia": 230900036.7062295
+    },
+    "tres_anios_todos_los_usuarios": {
+      "filas": 252835540193.32132,
+      "parquet_gb": 1842.3998120392073,
+      "filas_por_dia": 230900036.7062295
+    },
+    "por_cien": {
+      "filas": 8427851339777.377,
+      "parquet_gb": 61413.32706797357,
+      "filas_por_dia": 23090003670.62295
+    },
+    "muestra_filas": 3511029,
+    "muestra_parquet_mb": 25.584691,
+    "supuesto_x100": "×100 multiplica el volumen de un año con todos los usuarios de Food.com con reloj (más muestreo, más historial o una base de usuarios mayor)."
+  },
+  "segundos": 21.2
+}

@@ -1,0 +1,20 @@
+[project]
+name = "inf3862-recetas-wearables"
+version = "0.2.0"
+description = "Pipeline de ingesta y procesamiento (E2) para recetas Food.com y wearables."
+readme = "README.md"
+requires-python = ">=3.11,<3.16"
+dependencies = [
+    "duckdb>=1.1",
+    "ipykernel>=6.29",
+    "jupyter>=1.1",
+    "matplotlib>=3.9",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "pandas>=2.2",
+    "pyarrow>=15",
+    "reportlab>=4.2",
+]
+
+[tool.uv]
+package = false

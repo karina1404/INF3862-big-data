@@ -25,14 +25,17 @@ datos_proyecto_INF3862/datos_proyecto_INF3862/
 
 Fuente Food.com: [Food.com - Recipes and Reviews](https://www.kaggle.com/datasets/irkaal/foodcom-recipes-and-reviews) (Kaggle, CC0). Wearable: datos sintéticos del equipo docente.
 
-## Muestra sugerida (E2)
+## Muestra usada en E2
 
-Para el pipeline mínimo, no hace falta cargar las 15,5 millones de mediciones ni las 522 mil recetas:
+No hace falta cargar las 15,5 millones de mediciones de una vez. El notebook usa:
 
-- **Usuarios:** los 300 `AuthorId` de `wearable/dispositivos.csv`.
-- **Ventana temporal:** 14 días, por ejemplo `2008-01-01` a `2008-01-14` (carpeta `wearable/mediciones/`).
-- **Recetas:** solo las que aparecen en `wearable/comidas.csv` (`RecipeId`) más un catálogo reducido para recomendar (p. ej. recetas con `Calories` y `ProteinContent` no nulos).
-- **Reseñas:** filtrar a esos `AuthorId` (preferencias del usuario con reloj).
+- **Mediciones:** lotes cuya carpeta de recepción está entre `2008-01-01` y `2008-01-14` (`wearable/mediciones/AAAA-MM-DD/HH.jsonl.gz`). Son unos 3,6 millones de filas crudas. Llegan también eventos de días anteriores (atrasados); el silver los guarda en la partición de `ts_medicion`.
+- **Usuarios y relojes:** los 300 `AuthorId` de `wearable/dispositivos.csv`.
+- **Comidas y sesiones:** el archivo completo (22 mil y 4,8 mil filas). El hecho analítico se recorta a la misma ventana.
+- **Recetas:** el Parquet completo, pero solo las columnas de nutrición y nombre (la dimensión no copia ingredientes ni instrucciones).
+- **Reseñas:** no entran al pipeline de E2. Q5 ordena por veces que el usuario ya cocinó la receta y por `AggregatedRating`, que ya viene en la receta.
+
+Variable opcional: `DATOS_DIR` apuntando a la carpeta que contiene `foodcom/` y `wearable/`. Si no está definida, el código busca `datos_proyecto_INF3862/datos_proyecto_INF3862/` junto al repositorio.
 
 ## Cómo se relacionan
 

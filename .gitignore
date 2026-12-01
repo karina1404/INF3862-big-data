@@ -10,11 +10,14 @@ datos_proyecto_INF3862.zip
 __pycache__/
 *.pyc
 .python-version
-uv.lock
 .pytest_cache/
+
+# Salida local del pipeline E2 (se regenera; no va al repositorio)
+salida_e2/
 
 # Sistema / previews locales
 .DS_Store
 Thumbs.db
 *.tmp
 entregas/E1/anexos/_preview/
+entregas/E2/anexos/_preview/

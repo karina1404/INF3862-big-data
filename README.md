@@ -11,7 +11,7 @@ Recomendar la **próxima comida** a usuarios que vinculan un reloj y registran r
 | Entrega | Plazo | Dónde está |
 |---|---|---|
 | **E1** Diseño de datos | 16-nov-2026 | [`entregas/E1/informe.pdf`](entregas/E1/informe.pdf) · [anexos](entregas/E1/anexos/) |
-| E2 Ingesta y procesamiento | 30-nov-2026 | `entregas/E2/` (pendiente) |
+| **E2** Ingesta y procesamiento | 30-nov-2026 | [`entregas/E2/informe.pdf`](entregas/E2/informe.pdf) · [notebook](entregas/E2/src/pipeline_e2.ipynb) · [pipeline](entregas/E2/src/e2_pipeline.py) |
 | E3 Datos para ML y arquitectura | 14-dic-2026 | `entregas/E3/` (pendiente) |
 
 Registro de decisiones (todo el curso): [`decisiones.md`](decisiones.md).
@@ -45,11 +45,25 @@ Luego pegar la URL en el Excel de registro de repositorios del curso.
 
 **No suba** `datos_proyecto_INF3862/` ni los `.parquet` (`.gitignore` ya los excluye).
 
-## Entorno (a partir de E2)
+## Entorno (desde E2)
 
-El enunciado pide `uv`. Cuando corresponda:
+Hace falta Python 3.11–3.15 y [uv](https://docs.astral.sh/uv/). Los datos no van en el repositorio: ver [`datos/README.md`](datos/README.md).
 
 ```bash
 uv sync
-uv run jupyter notebook
+uv run python entregas/E2/src/e2_pipeline.py
+```
+
+Eso regenera `salida_e2/` (Parquet local, no se versiona) y `entregas/E2/anexos/resultados.json`.
+
+Para reejecutar el notebook de arriba a abajo:
+
+```bash
+uv run jupyter nbconvert --to notebook --execute --inplace entregas/E2/src/pipeline_e2.ipynb
+```
+
+El informe PDF se regenera con:
+
+```bash
+uv run python entregas/E2/anexos/generar_pdf_e2.py
 ```
