@@ -12,15 +12,15 @@ Recomendar la **próxima comida** a usuarios que vinculan un reloj y registran r
 |---|---|---|
 | **E1** Diseño de datos | 16-nov-2026 | [`entregas/E1/informe.pdf`](entregas/E1/informe.pdf) · [anexos](entregas/E1/anexos/) |
 | **E2** Ingesta y procesamiento | 30-nov-2026 | [`entregas/E2/informe.pdf`](entregas/E2/informe.pdf) · [notebook](entregas/E2/src/pipeline_e2.ipynb) · [pipeline](entregas/E2/src/e2_pipeline.py) |
-| E3 Datos para ML y arquitectura | 14-dic-2026 | `entregas/E3/` (pendiente) |
+| **E3** Datos para ML y arquitectura | 14-dic-2026 | [`entregas/E3/informe.pdf`](entregas/E3/informe.pdf) · [notebook](entregas/E3/src/pipeline_e3.ipynb) · [pipeline](entregas/E3/src/e3_pipeline.py) |
 
-Registro de decisiones (todo el curso): [`decisiones.md`](decisiones.md).
+Registro de decisiones (: [`decisiones.md`](decisiones.md).
 
 Cómo obtener los datos (no están en este repo): [`datos/README.md`](datos/README.md).
 
-Repositorio público: https://github.com/karina1404/INF3862-plataformas-big-data
+Repositorio público: https://github.com/karina1404/INF3862-big-data
 
-Si el PDF aún dice “completar nombre”, regenerarlo o editar la portada; el informe actual usa **Karina**. Si tu apellido debe ir, dímelo y lo actualizamos.
+
 
 ## Cómo publicar este repositorio en GitHub
 
@@ -67,3 +67,15 @@ El informe PDF se regenera con:
 ```bash
 uv run python entregas/E2/anexos/generar_pdf_e2.py
 ```
+
+## Entrega 3
+
+El notebook de la E3 es el de la E2 con el pipeline evolucionado: bronze, silver, gold y las consultas de la E1, más la tabla de modelamiento en el gold y un modelo base. Usa la misma muestra y el mismo `DATOS_DIR`. La carpeta `entregas/E2/` queda como se evaluó. Cambios respecto de la E2: una fila por `session_id`, una sola de las comidas repetidas a menos de 60 s, y el día en la zona del reloj.
+
+```bash
+uv run python entregas/E3/src/e3_pipeline.py
+uv run jupyter nbconvert --to notebook --execute --inplace entregas/E3/src/pipeline_e3.ipynb
+uv run python entregas/E3/anexos/generar_pdf_e3.py
+```
+
+Silver y gold quedan en `salida_e3/`, con la tabla de modelamiento en `salida_e3/gold/modelado.parquet` (no se versiona). Las cifras quedan en `entregas/E3/anexos/resultados.json`.

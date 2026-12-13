@@ -37,6 +37,15 @@ No hace falta cargar las 15,5 millones de mediciones de una vez. El notebook usa
 
 Variable opcional: `DATOS_DIR` apuntando a la carpeta que contiene `foodcom/` y `wearable/`. Si no está definida, el código busca `datos_proyecto_INF3862/datos_proyecto_INF3862/` junto al repositorio.
 
+## Muestra usada en E3
+
+La misma ventana de mediciones (recepción del 1 al 14 de enero de 2008), las mismas comidas, sesiones, dispositivos y columnas de nutrición. El notebook de E3, además:
+
+- deja una fila por `session_id` (hay copias idénticas en el JSONL);
+- deja una sola comida cuando el mismo usuario, receta y porciones reaparecen con otro `comida_id` a menos de 60 segundos;
+- asigna el día con `zona_horaria` del reloj, no con la medianoche UTC;
+- arma una fila por comida para el modelo y evalúa las del 10 al 14 de enero.
+
 ## Cómo se relacionan
 
 | Cruce | Relación |

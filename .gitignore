@@ -12,8 +12,9 @@ __pycache__/
 .python-version
 .pytest_cache/
 
-# Salida local del pipeline E2 (se regenera; no va al repositorio)
+# Salida local de los pipelines (se regenera; no va al repositorio)
 salida_e2/
+salida_e3/
 
 # Sistema / previews locales
 .DS_Store
@@ -21,3 +22,4 @@ Thumbs.db
 *.tmp
 entregas/E1/anexos/_preview/
 entregas/E2/anexos/_preview/
+entregas/E3/anexos/_p*.png
